@@ -1,4 +1,7 @@
 /* World Explorer v23 — mobile exploration HUD + living signal polish */
+
+/* Keep the active discovery sheet above map controls and the raised HUD. */
+.sheet{z-index:1600}
 .leaflet-marker-icon{overflow:visible}
 
 .radar-signal{position:relative!important;width:34px!important;height:34px!important;padding:0!important;border:1px solid rgba(120,225,255,.42)!important;border-radius:50%!important;background:rgba(5,18,28,.82)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:grid!important;place-items:center!important;box-shadow:0 4px 16px rgba(0,0,0,.24),0 0 14px rgba(80,220,255,.18)!important;cursor:pointer;transition:transform .18s ease,opacity .18s ease,box-shadow .25s ease;animation:signalBreathe 3.2s ease-in-out var(--signal-delay,0s) infinite}
