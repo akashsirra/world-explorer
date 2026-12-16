@@ -1,4 +1,5 @@
 import { access, cp, mkdir, readFile, rm } from 'node:fs/promises';
+import { Script } from 'node:vm';
 
 const out = 'public';
 await rm(out, { recursive: true, force: true });
@@ -46,6 +47,7 @@ const core = worker.match(/^const CORE = \[(.*)\];$/m);
 if (!core) throw new Error('Could not read the offline asset list in sw.js');
 
 const paths = new Set([
+  'sw.js',
   ...[...html.matchAll(/(?:src|href)=["']\/([^"']+)["']/g)].map(match => match[1]),
   ...[...html.matchAll(/['"]([\w-]+\.js)['"]/g)].map(match => match[1]),
   ...[...core[1].matchAll(/["']\/([^"']+)["']/g)].map(match => match[1]),
@@ -57,6 +59,14 @@ for (const path of paths) {
     await access(`${out}/${path}`);
   } catch (error) {
     throw new Error(`Missing runtime asset: ${path}`, { cause: error });
+  }
+  if (path.endsWith('.js')) {
+    const code = await readFile(`${out}/${path}`, 'utf8');
+    try {
+      new Script(code, { filename: path });
+    } catch (error) {
+      throw new Error(`Invalid runtime JavaScript: ${path}`, { cause: error });
+    }
   }
 }
 
